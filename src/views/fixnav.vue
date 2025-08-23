@@ -1,6 +1,16 @@
+/** * @file fixnav.vue * @description 固定导航组件，提供顶部导航栏和侧边栏菜单 * @author LXW *
+@created 2025-08-23 */
+
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
+/**
+ * @component FixNav
+ * @description 固定导航组件，包含顶部导航栏和侧边栏菜单
+ * @props 无
+ * @emits 无
+ */
 
 // 图标路径常量
 const breadcrumbIcon = '/src/assets/breadcrumb-icon.svg'
@@ -18,7 +28,10 @@ const router = useRouter()
 // 菜单展开状态
 const expandedMenus = ref(new Set())
 
-// 路由配置映射
+/**
+ * 路由配置映射对象
+ * @type {Object}
+ */
 const ROUTES = {
   HOME: '/',
   ANALYSIS: '/analysis',
@@ -30,8 +43,20 @@ const ROUTES = {
   CONFIG: '/config',
 }
 
-// 根据当前路由获取面包屑导航
+/**
+ * 根据当前路由获取面包屑导航文本
+ * @param {string} path - 当前路由路径
+ * @returns {string} 面包屑导航文本
+ */
 const getBreadcrumb = (path: string): string => {
+  // 检查是否是项目清单的子路由
+  if (path.startsWith('/list/')) {
+    if (path === '/list/newProject') {
+      return '工作台 / 项目清单 / 创建新项目'
+    }
+    return '工作台 / 项目清单'
+  }
+
   switch (path) {
     case ROUTES.HOME:
       return '工作台'
@@ -41,8 +66,6 @@ const getBreadcrumb = (path: string): string => {
       return '工作台 / 知识库 / 资源获取'
     case ROUTES.GENERATE:
       return '工作台 / 一键生成'
-    case ROUTES.NEW_PROJECT:
-      return '工作台 / 项目清单 / 创建新项目'
     case ROUTES.SETTING:
       return '工作台 / 用户设置'
     case ROUTES.PROJECT_LIST:
@@ -59,14 +82,16 @@ const breadcrumbText = computed(() => {
   return getBreadcrumb(route.path)
 })
 
-// 菜单项配置
+/**
+ * 菜单项配置数组
+ * @type {Array}
+ */
 const menuItems = [
   {
     id: 'project-list',
     label: '项目清单',
     icon: projectListIcon,
     path: '/list',
-    children: [{ path: '/newProject', label: '新建项目' }],
   },
   {
     id: 'generate',
@@ -98,9 +123,18 @@ const menuItems = [
   },
 ]
 
-// 判断菜单项是否激活
+/**
+ * 判断菜单项是否激活
+ * @param {Object} item - 菜单项对象
+ * @returns {boolean} 是否激活
+ */
 const isMenuActive = (item: any) => {
   if (route.path === item.path) {
+    return true
+  }
+
+  // 特殊处理项目清单菜单：当访问子路由时也高亮
+  if (item.id === 'project-list' && route.path.startsWith('/list/')) {
     return true
   }
 
@@ -114,7 +148,10 @@ const isMenuActive = (item: any) => {
   return false
 }
 
-// 切换菜单展开状态
+/**
+ * 切换菜单展开状态
+ * @param {string} menuId - 菜单ID
+ */
 const toggleMenu = (menuId: string) => {
   if (expandedMenus.value.has(menuId)) {
     expandedMenus.value.delete(menuId)
@@ -123,13 +160,20 @@ const toggleMenu = (menuId: string) => {
   }
 }
 
-// 检查子菜单项是否激活
+/**
+ * 检查子菜单项是否激活
+ * @param {Object} childRoute - 子路由对象
+ * @returns {boolean} 是否激活
+ */
 const isSubMenuActive = (childRoute: any) => {
   const childPath = typeof childRoute === 'string' ? childRoute : childRoute.path
   return route.path === childPath
 }
 
-// 处理菜单项点击
+/**
+ * 处理菜单项点击事件
+ * @param {Object} item - 菜单项对象
+ */
 const handleMenuClick = (item: any) => {
   if (item.id === 'knowledge' && item.children && item.children.length > 0) {
     toggleMenu(item.id)
@@ -138,7 +182,10 @@ const handleMenuClick = (item: any) => {
   }
 }
 
-// 渲染面包屑
+/**
+ * 渲染面包屑导航HTML
+ * @returns {string} 面包屑HTML字符串
+ */
 const renderBreadcrumb = () => {
   const text = breadcrumbText.value
 
